@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Achado</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px 0;
+        }
+        .container-custom {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-top: 20px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-left: 4px solid #007bff;
+            border-radius: 4px;
+        }
+        .section h3 {
+            color: #495057;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+        }
+        .form-control[readonly], .form-control:disabled {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .btn-group-custom {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        .btn-lg-custom {
+            padding: 12px 30px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .badge-status {
+            font-size: 1rem;
+            padding: 10px 15px;
+            border-radius: 20px;
+        }
+        .status-1 {
+            background-color: #ffc107;
+            color: #000;
+        }
+        .status-2 {
+            background-color: #17a2b8;
+            color: white;
+        }
+        .status-3 {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-4 {
+            background-color: #dc3545;
+            color: white;
+        }
+        .status-5 {
+            background-color: #6f42c1;
+            color: white;
+        }
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 768px) {
+            .info-row {
+                grid-template-columns: 1fr;
+            }
+            .btn-group-custom {
+                flex-direction: column;
+            }
+        }
+        .breadcrumb-custom {
+            margin-bottom: 20px;
+        }
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .icon-info {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-paw"></i> Pets Perdidos
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/achados/listar">Achados</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid" style="max-width: 1000px;">
+        <div class="container-custom">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="breadcrumb-custom">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="/achados/listar">Achados</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <span th:text="'Detalhes (ID: ' + ${achado.achadoId} + ')'">Detalhes</span>
+                    </li>
+                </ol>
+            </nav>
+
+            <h1>
+                <i class="bi bi-file-text"></i> Detalhes do Registro de Achado
+            </h1>
+
+            <form th:action="@{/achados/salvar}" th:object="${achado}" method="post" id="formAchado">
+                <!-- ID oculto para manter referência -->
+                <input type="hidden" th:field="*{achadoId}" />
+                <input type="hidden" th:field="*{idRegistroPerdida}" />
+
+                <!-- Seção: Informações do Pet Perdido -->
+                <div class="section">
+                    <h3>
+                        <i class="bi bi-info-circle"></i> Informações do Pet Perdido
+                    </h3>
+
+                    <div class="info-row">
+                        <div class="form-group">
+                            <label class="form-label">Nome do Pet</label>
+                            <input type="text" class="form-control" 
+                                   th:value="${registroPerdaDTO.nome}" 
+                                   readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Raça</label>
+                            <input type="text" class="form-control" 
+                                   th:value="${registroPerdaDTO.raca}" 
+                                   readonly>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="form-group">
+                            <label class="form-label">Cor/Características</label>
+                            <input type="text" class="form-control" 
+                                   th:value="${registroPerdaDTO.cor}" 
+                                   readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Especie</label>
+                            <input type="text" class="form-control" 
+                                   th:value="${registroPerdaDTO.especieId}" 
+                                   readonly>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <div class="form-group">
+                            <label class="form-label">Data de Perda</label>
+                            <input type="text" class="form-control" 
+                                   th:value="${registroPerdaDTO.dataOcorrido}" 
+                                   readonly>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Local da Perda</label>
+                            <input type="text" class="form-control" 
+                                   th:value="${registroPerdaDTO.local}" 
+                                   readonly>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Descrição</label>
+                        <textarea class="form-control" readonly th:text="${registroPerdaDTO.descricao}"></textarea>
+                    </div>
+                </div>
+
+                <!-- Seção: Informações do Achado -->
+                <div class="section">
+                    <h3>
+                        <i class="bi bi-search"></i> Informações do Achado
+                    </h3>
+
+                    <div class="info-row">
+                        <div class="form-group">
+                            <label class="form-label">Local do Achado</label>
+                            <input type="text" class="form-control" 
+                                   th:field="*{localAchado}" 
+                                   placeholder="Exemplo: Rua das Flores, n° 123">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Data do Achado</label>
+                            <input type="date" class="form-control" 
+                                   th:field="*{dataAchado}">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Status da Ocorrência</label>
+                        <select class="form-select" th:field="*{statusOcorrencia}" id="statusSelect">
+                            <option value="">-- Selecione um status --</option>
+                            <option value="1">Ainda não encontrado</option>
+                            <option value="2">Verificando relato de achado</option>
+                            <option value="3">Encontrado!!!</option>
+                            <option value="4">Falecido</option>
+                            <option value="5">Devolvido para o dono</option>
+                        </select>
+                        <small class="form-text text-muted">
+                            <i class="bi bi-question-circle icon-info"></i>
+                            Selecione o status atual do achado
+                        </small>
+                    </div>
+
+                    <!-- Status atual como badge -->
+                    <div class="form-group" th:if="*{statusOcorrencia}">
+                        <label class="form-label">Status Atual</label>
+                        <div class="status-indicator">
+                            <span class="badge badge-status" 
+                                  th:classappend="'status-' + *{statusOcorrencia}"
+                                  th:text="*{statusOcorrencia == 1 ? 'Ainda não encontrado' : 
+                                           statusOcorrencia == 2 ? 'Verificando relato de achado' :
+                                           statusOcorrencia == 3 ? 'Encontrado!!!' :
+                                           statusOcorrencia == 4 ? 'Falecido' :
+                                           statusOcorrencia == 5 ? 'Devolvido para o dono' : 'Desconhecido'}">
+                                Status
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seção: Detalhes da Ocorrência -->
+                <div class="section">
+                    <h3>
+                        <i class="bi bi-pencil-square"></i> Detalhes da Ocorrência
+                    </h3>
+
+                    <div class="form-group">
+                        <label class="form-label" for="detalhes">Observações e Detalhes Adicionais</label>
+                        <textarea class="form-control" id="detalhes"
+                                  th:field="*{detalhes}" 
+                                  placeholder="Digite aqui qualquer informação relevante sobre o achado...">
+                        </textarea>
+                        <small class="form-text text-muted">
+                            <i class="bi bi-info-circle icon-info"></i>
+                            Este campo permite documentar detalhes importantes sobre a ocorrência
+                        </small>
+                    </div>
+
+                </div>
+
+                <!-- Botões de ação -->
+                <div class="btn-group-custom">
+                    <button type="submit" class="btn btn-success btn-lg-custom">
+                        <i class="bi bi-check-circle"></i> Salvar Alterações
+                    </button>
+                    <a href="/achados/listar" class="btn btn-secondary btn-lg-custom">
+                        <i class="bi bi-arrow-left"></i> Voltar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('formAchado');
+            const statusSelect = document.getElementById('statusSelect');
+
+            // Validação antes de enviar
+            form.addEventListener('submit', function(e) {
+                if (!statusSelect.value) {
+                    e.preventDefault();
+                    alert('Por favor, selecione um status para o achado.');
+                    statusSelect.focus();
+                    return false;
+                }
+            });
+
+            // Atualizar badge quando status mudar
+            statusSelect.addEventListener('change', function() {
+                const statusMap = {
+                    '1': 'Ainda não encontrado',
+                    '2': 'Verificando relato de achado',
+                    '3': 'Encontrado!!!',
+                    '4': 'Falecido',
+                    '5': 'Devolvido para o dono'
+                };
+                // Você pode adicionar lógica aqui para atualizar o badge em tempo real
+            });
+        });
+    </script>
+</body>
+</html>
